@@ -1,14 +1,21 @@
 from fastapi import FastAPI
-from database import engine, Base
-from routes.student import router as student_router
-from routes.auth import router as auth_router
-import models.student
+
+from database import Base, engine
+from models import student, user  
+from routes import auth, student as student_routes
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+app = FastAPI(
+    title="Student Management API",
+    version="2.0.0",
+    description="FastAPI + JWT auth + role-based access + paginated CRUD",
+)
 
-app.include_router(auth_router)
-app.include_router(student_router)
+app.include_router(auth.router)
+app.include_router(student_routes.router)
 
-#.\venv\Scripts\python.exe -m uvicorn main:app
+
+@app.get("/", tags=["Health"])
+def root():
+    return {"status": "ok", "docs": "/docs"}
